@@ -49,7 +49,10 @@ class MainViewModelTest {
         val viewModel = MainViewModel(getHomeSectionsUseCase)
 
         viewModel.uiState.test {
-            // Success state should be emitted after initialization
+            // First item is Loading
+            assertThat(awaitItem()).isInstanceOf(MainUiState.Loading::class.java)
+            
+            // Second item is Success
             val state = awaitItem()
             assertThat(state).isInstanceOf(MainUiState.Success::class.java)
             assertThat((state as MainUiState.Success).sections).isEqualTo(mockSections)
@@ -64,6 +67,10 @@ class MainViewModelTest {
         val viewModel = MainViewModel(getHomeSectionsUseCase)
 
         viewModel.uiState.test {
+            // First item is Loading
+            assertThat(awaitItem()).isInstanceOf(MainUiState.Loading::class.java)
+
+            // Second item is Error
             val state = awaitItem()
             assertThat(state).isInstanceOf(MainUiState.Error::class.java)
             assertThat((state as MainUiState.Error).message).isEqualTo(errorMessage)

@@ -3,7 +3,7 @@ package com.zaher.thmanyahtask.presentation
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
-import com.zaher.thmanyahtask.domain.model.ContentItem
+import com.zaher.thmanyahtask.domain.model.HomeSection
 import com.zaher.thmanyahtask.domain.repository.SearchRepository
 import io.mockk.coEvery
 import io.mockk.mockk
@@ -55,8 +55,8 @@ class SearchViewModelTest {
     @Test
     fun `search query triggers Loading then Success state`() = runTest {
         val query = "test"
-        val mockResults = listOf(ContentItem("1", "Result 1", null, "url"))
-        coEvery { searchRepository.search(query) } returns flowOf(mockResults)
+        val mockSections = listOf(HomeSection("Section", "square", "podcast", 1, emptyList()))
+        coEvery { searchRepository.search(query) } returns flowOf(mockSections)
 
         val viewModel = SearchViewModel(searchRepository)
         
@@ -71,7 +71,7 @@ class SearchViewModelTest {
 
             assertThat(awaitItem()).isInstanceOf(SearchUiState.Loading::class.java)
             val successState = awaitItem() as SearchUiState.Success
-            assertThat(successState.results).isEqualTo(mockResults)
+            assertThat(successState.sections).isEqualTo(mockSections)
         }
     }
 
