@@ -1,7 +1,9 @@
 package com.zaher.thmanyahtask.di
 
-import com.zaher.thmanyahtask.data.repository.CategoryRepositoryImpl
-import com.zaher.thmanyahtask.domain.repository.CategoryRepository
+import com.zaher.thmanyahtask.data.repository.HomeRepositoryImpl
+import com.zaher.thmanyahtask.data.repository.SearchRepositoryImpl
+import com.zaher.thmanyahtask.domain.repository.HomeRepository
+import com.zaher.thmanyahtask.domain.repository.SearchRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -14,7 +16,13 @@ abstract class RepositoryModule {
 
     @Binds
     @Singleton
-    abstract fun bindCategoryRepository(
-        categoryRepositoryImpl: CategoryRepositoryImpl
-    ): CategoryRepository
+    abstract fun bindHomeRepository(
+        homeRepositoryImpl: HomeRepositoryImpl
+    ): HomeRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindSearchRepository(
+        searchRepositoryImpl: SearchRepositoryImpl
+    ): SearchRepository
 }
