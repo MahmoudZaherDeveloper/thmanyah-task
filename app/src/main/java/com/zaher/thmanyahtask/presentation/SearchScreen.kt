@@ -4,7 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -14,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import com.zaher.thmanyahtask.domain.model.ContentItem
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -42,7 +41,7 @@ fun SearchScreen(
                 },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 }
             )
@@ -57,15 +56,24 @@ fun SearchScreen(
                     CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
                 }
                 is SearchUiState.Success -> {
-                    if (state.results.isEmpty()) {
+                    if (state.sections.isEmpty()) {
                         Text("No results found", modifier = Modifier.align(Alignment.Center))
                     } else {
                         LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
                             contentPadding = PaddingValues(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                            verticalArrangement = Arrangement.spacedBy(24.dp)
                         ) {
-                            items(state.results) { item ->
-                                SearchResultItem(item = item)
+                            items(state.sections.sortedBy { it.order }) { section ->
+                                SectionHeader(title = section.name)
+                                Spacer(modifier = Modifier.height(8.dp))
+                                // Reusing components from HomeScreen
+                                when (section.type) {
+                                    "square" -> HorizontalSection(items = section.content)
+                                    "2_lines_grid" -> GridSection(items = section.content, rows = 2)
+                                    "big_square" -> HorizontalSection(items = section.content, isBig = true)
+                                    else -> HorizontalSection(items = section.content)
+                                }
                             }
                         }
                     }
@@ -77,30 +85,6 @@ fun SearchScreen(
                         modifier = Modifier.align(Alignment.Center)
                     )
                 }
-            }
-        }
-    }
-}
-
-@Composable
-fun SearchResultItem(item: ContentItem) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Card(modifier = Modifier.size(80.dp)) {
-            coil.compose.AsyncImage(
-                model = item.imageUrl,
-                contentDescription = item.name,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = androidx.compose.ui.layout.ContentScale.Crop
-            )
-        }
-        Spacer(modifier = Modifier.width(16.dp))
-        Column {
-            Text(text = item.name, style = MaterialTheme.typography.titleMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-            item.authorName?.let {
-                Text(text = it, style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
