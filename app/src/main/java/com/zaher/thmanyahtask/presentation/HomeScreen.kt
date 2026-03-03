@@ -50,7 +50,11 @@ fun HomeScreen(
                 )
             }
         ) { padding ->
-            Box(modifier = Modifier.padding(padding)) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+            ) {
                 when (val state = uiState) {
                     is MainUiState.Loading -> {
                         CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
