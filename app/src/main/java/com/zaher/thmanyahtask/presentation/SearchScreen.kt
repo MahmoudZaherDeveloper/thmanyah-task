@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.zaher.thmanyahtask.ui.theme.ThmanyahTaskTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -23,67 +24,94 @@ fun SearchScreen(
 ) {
     val searchQuery by viewModel.searchQuery.collectAsState()
     val uiState by viewModel.uiState.collectAsState()
-
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    TextField(
-                        value = searchQuery,
-                        onValueChange = viewModel::onSearchQueryChange,
-                        placeholder = { Text("Search podcasts, episodes...") },
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = TextFieldDefaults.colors(
-                            focusedContainerColor = androidx.compose.ui.graphics.Color.Transparent,
-                            unfocusedContainerColor = androidx.compose.ui.graphics.Color.Transparent
+    ThmanyahTaskTheme {
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    title = {
+                        TextField(
+                            value = searchQuery,
+                            onValueChange = viewModel::onSearchQueryChange,
+                            placeholder = {
+                                Text(
+                                    "Search podcasts, episodes...",
+                                    style = MaterialTheme.typography.bodyLarge
+                                )
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            textStyle = MaterialTheme.typography.bodyLarge,
+                            colors = TextFieldDefaults.colors(
+                                focusedContainerColor = androidx.compose.ui.graphics.Color.Transparent,
+                                unfocusedContainerColor = androidx.compose.ui.graphics.Color.Transparent
+                            )
                         )
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = { navController.popBackStack() }) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        }
                     }
-                }
-            )
-        }
-    ) { padding ->
-        Box(modifier = Modifier.padding(padding)) {
-            when (val state = uiState) {
-                is SearchUiState.Idle -> {
-                    Text("Start typing to search", modifier = Modifier.align(Alignment.Center))
-                }
-                is SearchUiState.Loading -> {
-                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-                }
-                is SearchUiState.Success -> {
-                    if (state.sections.isEmpty()) {
-                        Text("No results found", modifier = Modifier.align(Alignment.Center))
-                    } else {
-                        LazyColumn(
-                            modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(24.dp)
-                        ) {
-                            items(state.sections.sortedBy { it.order }) { section ->
-                                SectionHeader(title = section.name)
-                                Spacer(modifier = Modifier.height(8.dp))
-                                // Reusing components from HomeScreen
-                                when (section.type) {
-                                    "square" -> HorizontalSection(items = section.content)
-                                    "2_lines_grid" -> GridSection(items = section.content, rows = 2)
-                                    "big_square" -> HorizontalSection(items = section.content, isBig = true)
-                                    else -> HorizontalSection(items = section.content)
+                )
+            }
+        ) { padding ->
+            Box(modifier = Modifier.padding(padding)) {
+                when (val state = uiState) {
+                    is SearchUiState.Idle -> {
+                        Text(
+                            "Start typing to search",
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.align(Alignment.Center)
+                        )
+                    }
+
+                    is SearchUiState.Loading -> {
+                        CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                    }
+
+                    is SearchUiState.Success -> {
+                        if (state.sections.isEmpty()) {
+                            Text(
+                                "No results found",
+                                style = MaterialTheme.typography.bodyLarge,
+                                modifier = Modifier.align(Alignment.Center)
+                            )
+                        } else {
+                            LazyColumn(
+                                modifier = Modifier.fillMaxSize(),
+                                contentPadding = PaddingValues(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(24.dp)
+                            ) {
+                                items(state.sections.sortedBy { it.order }) { section ->
+                                    SectionHeader(title = section.name)
+                                    Spacer(modifier = Modifier.height(12.dp))
+                                    // Reusing components from HomeScreen
+                                    when (section.type) {
+                                        "square" -> HorizontalSection(items = section.content)
+                                        "2_lines_grid" -> GridSection(
+                                            items = section.content,
+                                            rows = 2
+                                        )
+
+                                        "big_square" -> HorizontalSection(
+                                            items = section.content,
+                                            isBig = true
+                                        )
+
+                                        else -> HorizontalSection(items = section.content)
+                                    }
                                 }
                             }
                         }
                     }
-                }
-                is SearchUiState.Error -> {
-                    Text(
-                        text = state.message,
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.align(Alignment.Center)
-                    )
+
+                    is SearchUiState.Error -> {
+                        Text(
+                            text = state.message,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.align(Alignment.Center)
+                        )
+                    }
                 }
             }
         }

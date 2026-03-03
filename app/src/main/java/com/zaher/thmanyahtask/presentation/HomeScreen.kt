@@ -16,7 +16,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -24,6 +23,7 @@ import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.zaher.thmanyahtask.domain.model.ContentItem
 import com.zaher.thmanyahtask.domain.model.HomeSection
+import com.zaher.thmanyahtask.ui.theme.ThmanyahTaskTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -32,33 +32,42 @@ fun HomeScreen(
     viewModel: MainViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
-
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Thmanyah") },
-                actions = {
-                    IconButton(onClick = { navController.navigate("search") }) {
-                        Icon(Icons.Default.Search, contentDescription = "Search")
+    ThmanyahTaskTheme {
+        Scaffold(
+            topBar = {
+                CenterAlignedTopAppBar(
+                    title = {
+                        Text(
+                            "Thmanyah",
+                            style = MaterialTheme.typography.headlineMedium
+                        )
+                    },
+                    actions = {
+                        IconButton(onClick = { navController.navigate("search") }) {
+                            Icon(Icons.Default.Search, contentDescription = "Search")
+                        }
                     }
-                }
-            )
-        }
-    ) { padding ->
-        Box(modifier = Modifier.padding(padding)) {
-            when (val state = uiState) {
-                is MainUiState.Loading -> {
-                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-                }
-                is MainUiState.Success -> {
-                    HomeContent(sections = state.sections)
-                }
-                is MainUiState.Error -> {
-                    Text(
-                        text = state.message,
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.align(Alignment.Center)
-                    )
+                )
+            }
+        ) { padding ->
+            Box(modifier = Modifier.padding(padding)) {
+                when (val state = uiState) {
+                    is MainUiState.Loading -> {
+                        CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                    }
+
+                    is MainUiState.Success -> {
+                        HomeContent(sections = state.sections)
+                    }
+
+                    is MainUiState.Error -> {
+                        Text(
+                            text = state.message,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.align(Alignment.Center)
+                        )
+                    }
                 }
             }
         }
@@ -74,12 +83,11 @@ fun HomeContent(sections: List<HomeSection>) {
     ) {
         items(sections.sortedBy { it.order }) { section ->
             SectionHeader(title = section.name)
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(12.dp))
             when (section.type) {
                 "square" -> HorizontalSection(items = section.content)
                 "2_lines_grid" -> GridSection(items = section.content, rows = 2)
                 "big_square" -> HorizontalSection(items = section.content, isBig = true)
-                "queue" -> HorizontalSection(items = section.content)
                 else -> HorizontalSection(items = section.content)
             }
         }
@@ -90,8 +98,7 @@ fun HomeContent(sections: List<HomeSection>) {
 fun SectionHeader(title: String) {
     Text(
         text = title,
-        style = MaterialTheme.typography.titleLarge,
-        fontWeight = FontWeight.Bold
+        style = MaterialTheme.typography.titleLarge
     )
 }
 
@@ -111,7 +118,7 @@ fun GridSection(items: List<ContentItem>, rows: Int) {
     val size = 120.dp
     LazyHorizontalGrid(
         rows = GridCells.Fixed(rows),
-        modifier = Modifier.height(if (rows == 2) 260.dp else 130.dp),
+        modifier = Modifier.height(if (rows == 2) 280.dp else 140.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -125,7 +132,8 @@ fun GridSection(items: List<ContentItem>, rows: Int) {
 fun ContentCard(item: ContentItem, size: androidx.compose.ui.unit.Dp) {
     Column(modifier = Modifier.width(size)) {
         Card(
-            modifier = Modifier.size(size)
+            modifier = Modifier.size(size),
+            shape = MaterialTheme.shapes.medium
         ) {
             AsyncImage(
                 model = item.imageUrl,
@@ -134,20 +142,20 @@ fun ContentCard(item: ContentItem, size: androidx.compose.ui.unit.Dp) {
                 contentScale = ContentScale.Crop
             )
         }
-        Spacer(modifier = Modifier.height(4.dp))
+        Spacer(modifier = Modifier.height(8.dp))
         Text(
             text = item.name,
-            style = MaterialTheme.typography.bodyMedium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            fontWeight = FontWeight.SemiBold
+            style = MaterialTheme.typography.titleMedium,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
         )
         item.authorName?.let {
             Text(
                 text = it,
                 style = MaterialTheme.typography.bodySmall,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
