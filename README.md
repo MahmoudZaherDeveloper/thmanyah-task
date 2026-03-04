@@ -16,6 +16,8 @@ The biggest challenge was the **dynamic JSON structure**. The API returns differ
 Another hurdle was the initial Gradle setup. I had some version conflicts between the latest Kotlin plugins and Kapt, so I migrated to **KSP** to make everything work smoothly with the latest Android Studio versions.
 
 ### 📈 Possible Improvements
+complex.
+*   **Architecture Enhancement (MVVM → MVI)**: As a next improvement step, I plan to migrate the presentation layer from MVVM to a unidirectional MVI architecture. This shift will provide better state management, clearer intent handling, improved predictability, and enhanced scalability — especially as the UI grows more dynamic and complex.
 *   **Pagination**: The API supports it, but currently, I'm only fetching the first page. Adding "load more" logic would be the next step.
 *   **Offline Caching**: Using Room to save the sections would make the app work even without internet.
 *   **Shimmer Effects**: Instead of a simple spinner, a shimmer that looks like the actual cards would feel much more "premium."
